@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bridging-duo"
+version = "0.2.0"
+description = "Reference PyTorch components for Bridging DUO"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.10"
+dynamic = ["dependencies"]
+
+[project.scripts]
+bridging-duo = "bridging_duo.__main__:entrypoint"
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+
+[tool.setuptools.packages.find]
+include = ["bridging_duo*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+"*" = ["README.md"]

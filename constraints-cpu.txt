@@ -1,0 +1,6 @@
+# Tested direct dependencies on CPython 3.10, Linux x86-64.
+torch==2.5.1+cpu
+numpy==1.26.4
+safetensors==0.5.2
+tokenizers==0.21.0
+sentencepiece==0.2.0
