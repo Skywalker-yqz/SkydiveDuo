@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="https://arxiv.org/abs/2612.27098"><img src="https://img.shields.io/badge/%F0%9F%93%98%20Paper-b53f4c?style=flat-square" alt="📘 Paper" height="23" /></a>
-  <a href="https://arxiv.org/pdf/2612.27098v2"><img src="https://img.shields.io/badge/%F0%9F%93%84%20PDF-b53f4c?style=flat-square" alt="📄 PDF" height="23" /></a>
+  <a href="https://arxiv.org/pdf/2612.27098"><img src="https://img.shields.io/badge/%F0%9F%93%84%20PDF-b53f4c?style=flat-square" alt="📄 PDF" height="23" /></a>
   <a href="https://huggingface.co/Skywalker0410/SkydiveDuo"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20HF%20Model-cb8625?style=flat-square" alt="🤗 HF Model" height="23" /></a>
   <a href="https://www.modelscope.ai/models/Skywalker0410/SkydiveDuo"><img src="docs/assets/skydive-duo/modelscope.svg" alt="ModelScope" height="23" /></a>
   <a href="https://skywalker-yqz.github.io/SkydiveDuo/"><img src="https://img.shields.io/badge/%F0%9F%8C%90%20Project%20Page-367ab5?style=flat-square" alt="🌐 Project Page" height="23" /></a>
@@ -35,9 +35,11 @@
 
 ## 📰 News
 
-- **2026-12-22** · We released [Skydive Duo](https://github.com/Skywalker-yqz/SkydiveDuo) and [DuoCodec](https://github.com/Skywalker-yqz/DuoCodec). Model weights are available on [Hugging Face](https://huggingface.co/Skywalker0410/SkydiveDuo) and [ModelScope](https://www.modelscope.ai/models/Skywalker0410/SkydiveDuo).
-- **2026-12-16** · The [first preprint](https://arxiv.org/abs/2612.27098v1), [demo video](#demo), and [speech samples](#speech-samples) are available.
-- **2026-12-14** · The [project page](https://skywalker-yqz.github.io/SkydiveDuo/) is live.
+- **2026-12-22** · [Code released on GitHub](https://github.com/Skywalker-yqz/SkydiveDuo).
+- **2026-12-22** · Model weights released on [Hugging Face](https://huggingface.co/Skywalker0410/SkydiveDuo) and [ModelScope](https://www.modelscope.ai/models/Skywalker0410/SkydiveDuo).
+- **2026-12-16** · [Paper released on arXiv](https://arxiv.org/abs/2612.27098).
+- **2026-12-16** · [Demo video](#demo) and [speech samples](#speech-samples) released.
+- **2026-12-14** · [Project webpage released](https://skywalker-yqz.github.io/SkydiveDuo/).
 
 <a id="contents"></a>
 
@@ -52,11 +54,11 @@
 
 ## ✨ Highlights
 
-- **[Bridge, Don’t Swallow](https://arxiv.org/pdf/2612.27098v2#page=10)**<br>
+- **[Bridge, Don’t Swallow](https://arxiv.org/pdf/2612.27098#page=10)**<br>
   Foundation language models need neither brute-force weight mutation nor raw signal ingestion to gain new senses, because bridging specialized boundary interfaces onto a frozen LLM unlocks lossless-backbone multimodal competence at a fraction of monolithic cost.
-- **[One Brain, Dual Histories](https://arxiv.org/pdf/2612.27098v2#page=12)**<br>
+- **[One Brain, Dual Histories](https://arxiv.org/pdf/2612.27098#page=12)**<br>
   Full-duplex interaction is a dual-history circuit (Duo) rather than a dual-backbone monolith, allowing one frozen LLM and one shared modality tower to listen, think silently, and speak concurrently at nearly half the adaptation footprint.
-- **[The Differentiable Latent Harness](https://arxiv.org/pdf/2612.27098v2#page=15)**<br>
+- **[The Differentiable Latent Harness](https://arxiv.org/pdf/2612.27098#page=15)**<br>
   Replacing monolithic swallowing and discrete text wrappers with a differentiable latent harness preserves reasoning priors, continuous semantic bandwidth, and exact end-to-end gradients across frozen layers, enabling compact bridged specialists to surpass monolithic scale.
 
 <p align="center"><img src="docs/assets/skydive-duo/overview.png" alt="CrossLink architecture, shared language anchor, and speech benchmark comparisons" width="100%" /></p>
@@ -127,12 +129,17 @@ The last command runs 120 ms of silence through the checkpoint’s own acoustic 
 
 ## 🧰 Deployment Options
 
-| Path | Required components | Check the connection |
-| --- | --- | --- |
-| Duplex probe | Duplex checkpoint + frozen 27B language model | `--task duplex` |
-| Audio MoT | Language model + Audio MoT. WAV recognition also needs the 15B recognizer | `--task tts` · `--task features` · `--task asr` |
-| EditX | Language model + EditX checkpoint + voice model. A spoken question also needs the recognizer | `--task render` · `--task reply` |
-| Waveform playback | [DuoCodec](https://github.com/Skywalker-yqz/DuoCodec) + external flow and HiFT weights | [Validate the output](#codec) |
+Run `bridging-duo bridge "$MODELS" --task TASK` to check a checkpoint and its dependencies before inference. Choose `TASK` by input type.
+
+| Task | Checkpoint | External models | Run |
+|:---|:---|:---|:---|
+| `encoder` | `Bridging DUO` | None | [Check the speech encoder](#models) |
+| `duplex` | `Bridging DUO` | Language | [Inspect the speaking gate](#duplex) |
+| `features` | Audio MoT | Language | [Transcribe saved features](#audio-mot) |
+| `asr` | Audio MoT | Language + recognizer | [Transcribe a WAV](#audio-mot) |
+| `tts` | Audio MoT | Language | [Generate acoustic pairs](#audio-mot) |
+| `render` | EditX | Language + voice | [Render text](#editx) or [continue speech](https://github.com/Skywalker-yqz/DuoCodec#editx) |
+| `reply` | EditX | Language + voice + recognizer | [Answer a spoken question](#editx) |
 
 Set only the paths your task needs. The language loader accepts the indexed BF16 shards and tokenizer of [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) or a matching quantized export. See the [bridge guide](BRIDGES.md) for required revisions and file layouts. Commands default to CPU. For a compatible CUDA build, follow the [accelerator setup](ENVIRONMENT.md) and pass `--device cuda:0` to inference commands.
 
@@ -148,7 +155,7 @@ bridging-duo bridge "$MODELS" --task duplex
 
 ## 🌉 Differentiable Latent Bridging
 
-At each coupled layer, a CrossLink projects a source activation through a low-rank bottleneck and adds the result to the destination stream. A frozen projection still passes gradients to its input. The language model keeps its native text head, while a separate head predicts speech codes. [Layer implementation](bridging_duo/speech/layers.py) · [Paper §3.1](https://arxiv.org/pdf/2612.27098v2#page=6)
+At each coupled layer, a CrossLink projects a source activation through a low-rank bottleneck and adds the result to the destination stream. A frozen projection still passes gradients to its input. The language model keeps its native text head, while a separate head predicts speech codes. [Layer implementation](bridging_duo/speech/layers.py) · [Paper §3.1](https://arxiv.org/pdf/2612.27098#page=6)
 
 <p align="center"><img src="docs/assets/skydive-duo/audio-mot.png" alt="Audio MoT with a frozen language tower, a speech tower, and low-rank CrossLinks" width="100%" /></p>
 
@@ -168,11 +175,16 @@ bridging-duo speech probe "$MODELS/Bridging DUO" \
   --output outputs/duplex.json
 ```
 
-For a link intervention, repeat the probe with `--cut l1-l2` and a new output path. In a host application, create one `StreamingEncoder` and `Session` per conversation and call `Duo.tick` for each frame. The host schedules live audio and playback. [Session API](bridging_duo/speech/README.md) · [Gate and tick logic](bridging_duo/speech/duplex.py)
+Use `--mode auto` to let the gate control speech. It opens at 0.55 and closes below 0.35. With `--mode listen`, the session still advances and each tick emits `[]`. To measure the effect of disabling the L1 → L2 link, rerun the same WAV with `--cut l1-l2` and a new output path.
 
-### Python · One session per conversation
+[Gate logic](bridging_duo/speech/duplex.py) · [Session API](bridging_duo/speech/README.md) · [Validate the timeline](#codec)
 
-In `auto` mode the gate opens at 0.55 and closes below 0.35. This example processes a local recording one tick at a time. The returned session carries the cache, feedback token, and gate state to the next tick.
+<a id="session"></a>
+
+<details>
+<summary>🐍 Python · Process a recording one tick at a time</summary>
+
+Create a `StreamingEncoder` and a `Session` for each conversation. Pass the returned session to the next `tick` to preserve its cache and gate state. The host application schedules audio capture and playback.
 
 ```python
 import os
@@ -191,13 +203,17 @@ for frame in frames:
     print(result["probability"], result["codes"])
 ```
 
+</details>
+
 <a id="inference"></a>
 
 ## ⚡ Inference
 
-### Audio MoT · Recognition and synthesis
+<a id="audio-mot"></a>
 
-For ASR, pass a WAV or replace `--wav` with `--features local/frames.npy` for precomputed `[T, 2048]` features at 12.5 Hz. The transcript includes token IDs and decoded text when a tokenizer is available.
+### 🔊 Audio MoT · Recognition and synthesis
+
+For ASR, pass a WAV or replace `--wav` with `--features local/frames.npy` for precomputed `[T, 2048]` features at 12.5 Hz. For saved features, run the bridge check with `--task features` instead of `--task asr`. ASR returns `token_ids` and, when a tokenizer is available, `text`.
 
 ```bash
 bridging-duo bridge "$MODELS" --task asr
@@ -210,7 +226,9 @@ bridging-duo speech tts "$MODELS/Bridging DUO-AudioMoT" \
 
 Audio MoT synthesis emits `acoustic-25hz` pairs, two acoustic IDs per 80 ms. Playback requires a matching acoustic-only decoder. [Audio MoT guide](bridging_duo/speech/README.md)
 
-### EditX · Dialogue and speech continuation
+<a id="editx"></a>
+
+### 💬 EditX · Dialogue and speech continuation
 
 Start from a text plan or supply a spoken question. The WAV path adds a listening stage before the voice model renders the reply. Use multiples of five for `--steps` when sending the result to DuoCodec. [EditX guide](bridging_duo/editx/README.md)
 
@@ -230,7 +248,7 @@ For a zero-text intervention, add `--mute-l1` to the WAV command. Repeat with `-
 
 ## 🎧 DuoCodec Playback
 
-Clone [DuoCodec](https://github.com/Skywalker-yqz/DuoCodec#quick-start) next to Skydive Duo and keep the current environment active. Run the validation command for the output you generated. A duplex timeline can contain silence, while an EditX reply must contain at least one complete group. [Offline playback](https://github.com/Skywalker-yqz/DuoCodec#decode) uses separate flow and HiFT weights.
+Clone [DuoCodec](https://github.com/Skywalker-yqz/DuoCodec#quick-start) next to Skydive Duo and keep the current environment active. Run the validation command for the output you generated. A duplex timeline preserves silent ticks. An EditX reply must contain at least one complete [five-code group](https://github.com/Skywalker-yqz/DuoCodec#format). [Offline playback](https://github.com/Skywalker-yqz/DuoCodec#decode) uses separate flow and HiFT weights.
 
 ```bash
 git lfs install
@@ -246,12 +264,15 @@ cd ../SkydiveDuo
 
 ## 🏋️ Training & Adaptation
 
-The paper trains on aligned two-track conversations. Speech-code loss applies to active spans, and a separate gate learns when to speak. The reference implementation exposes two local adaptation paths. [Paper §3.2](https://arxiv.org/pdf/2612.27098v2#page=7) · [Worked training steps](bridging_duo/speech/README.md)
+The paper trains on aligned two-track conversations. Speech-code loss applies to active spans, and a separate gate learns when to speak. The reference implementation exposes two local adaptation paths. [Paper §3.2](https://arxiv.org/pdf/2612.27098#page=7) · [Worked training steps](bridging_duo/speech/README.md)
 
 - [`SpeechGate`](bridging_duo/speech/gate.py) takes one binary label per tick and trains an FP32 copy of the playback head.
 - [`LinkTuner`](bridging_duo/speech/adaptation.py) exposes selected low-rank factors to the optimizer. Save its state dictionary separately and start a fresh session with `tuner.adapted()`.
 
-The following gate update reuses `model` and `frames` from the [duplex example](#duplex). The label `0` marks one silent tick. Replace it with the aligned playback label for your recording. The update stays in memory.
+<details>
+<summary>🏋️ Python · Update the speech gate for one tick</summary>
+
+Reuse `model` and `frames` from the [Python session example](#session). The label `0` marks one silent tick. Replace it with the aligned playback label for your recording. The update stays in memory.
 
 ```python
 from bridging_duo.speech import Slot, SpeechGate
@@ -266,11 +287,22 @@ gate.apply_to(model)
 print(loss)
 ```
 
+</details>
+
 <a id="evaluation"></a>
 
 ## 📈 Evaluation
 
-This synthetic JSONL record uses the first five codes as a prefix and scores the next five. Validate the record before loading any model. The scoring command uses the EditX checkpoint with `DUO_LANGUAGE` and `DUO_VOICE` set.
+The [EditX scorer](bridging_duo/evaluation/README.md) reads one utterance per JSONL line. In this example, `prefix_length=5` uses the opening group as context and scores the five remaining codes.
+
+| Option | Input | Report |
+|:---|:---|:---|
+| `--validate-only` | JSONL, no weights | Record and target counts |
+| Default | Reference codes, optional prefix | `codec_ppl`, `top1` and per-codebook perplexity |
+| `--full` | Same inputs as the default | Adds `full_ppl` over the full vocabulary |
+| `--joint` | Full reply, `text` and either `wav` or `text_nats` | Adds `joint_ppl` for the plan and speech |
+
+Scoring requires EditX, `DUO_LANGUAGE` and `DUO_VOICE`. Joint scoring with a WAV also requires `DUO_RECOGNIZER`.
 
 ```bash
 mkdir -p outputs
@@ -279,9 +311,7 @@ bridging-duo evaluate outputs/example.jsonl --validate-only
 bridging-duo evaluate "$MODELS/Bridging DUO-EditX" outputs/example.jsonl --full
 ```
 
-`--full` adds full-vocabulary loss. For `--joint`, provide a complete reference reply, its text, and either a user WAV or a precomputed plan loss in `text_nats`. The [scoring guide](bridging_duo/evaluation/README.md) specifies how the losses are normalized.
-
-Run the CPU test suite with synthetic inputs from the repository root. No external checkpoints are required.
+See the [metric definitions](bridging_duo/evaluation/metrics.py) for normalization. Run the CPU tests without external checkpoints from the repository root.
 
 ```bash
 OMP_NUM_THREADS=1 python -m unittest discover -v
@@ -293,9 +323,9 @@ OMP_NUM_THREADS=1 python -m unittest discover -v
 
 | Experiment | Reported result |
 | --- | --- |
-| [27B-Fast · 12.5 Hz](https://arxiv.org/pdf/2612.27098v2#page=10) | 4.30× real time with zero text-path drift |
-| [Symmetric four-stream model](https://arxiv.org/pdf/2612.27098v2#page=11) | 6.58B → 3.63B trainable parameters, 160 ms mean and 135 ms median first audio |
-| [27B language + 3B voice](https://arxiv.org/pdf/2612.27098v2#page=13) | 4.04 joint dialogue PPL with a reference plan, 5.52 zero-text S2S continuation PPL |
+| [27B-Fast · 12.5 Hz](https://arxiv.org/pdf/2612.27098#page=10) | 4.30× real time with zero text-path drift |
+| [Symmetric four-stream model](https://arxiv.org/pdf/2612.27098#page=11) | 6.58B → 3.63B trainable parameters, 160 ms mean and 135 ms median first audio |
+| [27B language + 3B voice](https://arxiv.org/pdf/2612.27098#page=13) | 4.04 joint dialogue PPL with a reference plan, 5.52 zero-text S2S continuation PPL |
 
 <p align="center"><img src="docs/assets/skydive-duo/latent-bridge.png" alt="Zero-text bridge intervention and joint speech-to-speech perplexity" width="100%" /></p>
 
@@ -311,7 +341,12 @@ The paper applies latent bridging to audio-visual reasoning, segmentation and de
 
 ## 📚 Developer Guides
 
-[Environment](ENVIRONMENT.md) · [Frozen models](BRIDGES.md) · [Model files](bridging_duo/README.md) · [Audio frontend](bridging_duo/frontend/README.md) · [Speech](bridging_duo/speech/README.md) · [EditX](bridging_duo/editx/README.md) · [Evaluation](bridging_duo/evaluation/README.md) · [Extensions](bridging_duo/extensions/README.md)
+| Guide | What it covers |
+|:---|:---|
+| [Environment](ENVIRONMENT.md) · [Checkpoints](bridging_duo/README.md) | Dependencies, file layout and integrity checks |
+| [External models](BRIDGES.md) · [Audio frontend](bridging_duo/frontend/README.md) | Model revisions, WAV input and feature extraction |
+| [Speech](bridging_duo/speech/README.md) · [EditX](bridging_duo/editx/README.md) | Streaming sessions, gate tuning, dialogue and continuation |
+| [Evaluation](bridging_duo/evaluation/README.md) · [Extensions](bridging_duo/extensions/README.md) | JSONL scoring and multimodal modules |
 
 <a id="citation"></a>
 
